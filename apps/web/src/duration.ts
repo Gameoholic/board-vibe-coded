@@ -29,12 +29,6 @@ export function formatElapsed(ms: number): string {
   return hours > 0 ? `${hours}:${tail}` : tail;
 }
 
-/** The whole minutes a stopwatch's reading counts as: always rounded down (the owner's call), so a minute
- *  only counts once it's over — and under a minute there's nothing yet to pay for. */
-export function minutesOn(ms: number): number {
-  return Math.max(0, Math.floor(ms / 60_000));
-}
-
 /**
  * The minutes a typed time means: "45m", "1h30", "1h 30m", "1:30", "1.5h" — a bare number is minutes ("90").
  * Null for an empty field, NaN for text that isn't a time.

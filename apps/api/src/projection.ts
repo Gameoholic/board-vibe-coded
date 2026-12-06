@@ -27,6 +27,8 @@ import {
   type CreateStreakBody,
   type CreateTaskBody,
   dayKeyFor,
+  type ExtensionPurchase,
+  type ExtensionShop,
   DEFAULT_SETTINGS,
   doneFromPieces,
   effortMultOf,
@@ -67,6 +69,7 @@ import {
   type PeriodStatus,
   type PriceContext,
   priceModifiersOf,
+  priceOf,
   type PurchaseRewardBody,
   priorityOf,
   type SaleByHand,
@@ -1205,6 +1208,28 @@ export class BoardStore {
     );
     if (result.created && reward.item) this.gameItems[reward.item].grant();
     return this.getShop();
+  }
+
+  // What the browser extension reads: the points there are to spend, and every timed reward at what an hour of
+  // it costs right now. The extension shows a minute of it at the door, and buys the minutes a visit took.
+  getExtensionShop(): ExtensionShop {
+    const ctx = this.priceContext();
+    return {
+      balance: this.pointsAvailable(),
+      rewards: this.getShop()
+        .rewards.filter((r) => r.timed)
+        .map((r) => ({ id: r.id, name: r.name, emoji: r.emoji, hourly: priceOf(r, ctx) })),
+    };
+  }
+
+  // The extension buying a visit's minutes: the shop's own timed purchase, priced by the server. Only a timed
+  // reward — to the extension, nothing else in the shop is there.
+  buyMinutes(id: string, minutes: number, idempotencyKey?: string | null): ExtensionPurchase {
+    const reward = this.rewards.find((r) => r.id === id && r.timed);
+    if (!reward) throw notFound("timed reward");
+    const spent = priceOf(reward, this.priceContext(), minutes);
+    this.purchaseReward(id, { minutes }, idempotencyKey);
+    return { spent, balance: this.pointsAvailable() };
   }
 
   // Start the weekend sale early — on holiday, say — or end it early, back from one, for the rest of the open

@@ -1,15 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import { InviteLink as InviteLinkSchema, NewInviteLink as NewInviteLinkSchema } from "@board/contracts";
+import {
+  ExtensionKeyInfo as ExtensionKeyInfoSchema,
+  InviteLink as InviteLinkSchema,
+  NewExtensionKey as NewExtensionKeySchema,
+  NewInviteLink as NewInviteLinkSchema,
+} from "@board/contracts";
 import ConfirmPopover from "./ConfirmPopover";
-import type { InviteLink, NewInviteLink } from "./types";
+import type { ExtensionKeyInfo, InviteLink, NewInviteLink } from "./types";
 
 // Settings' account sections: invite links (only on the account that may make them — on any other, the
-// server says there's nothing there and the section isn't drawn at all) and logging this device out.
+// server says there's nothing there and the section isn't drawn at all), the browser extension's key, and
+// logging this device out.
 
 /** Where an invite link's code goes: after `#`, so it never reaches the server's logs or another site's. */
 export const JOIN_HASH = "join";
 
 const linkFor = (code: string) => `${window.location.origin}/#${JOIN_HASH}=${code}`;
+
+const dayIn = (timeZone: string) => (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone });
 
 export function InviteSettings({ timeZone }: { timeZone: string }) {
   // null: not loaded yet, or this account doesn't make invites — either way, nothing to draw.
@@ -45,7 +54,7 @@ export function InviteSettings({ timeZone }: { timeZone: string }) {
   }
 
   if (!links) return null;
-  const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone });
+  const day = dayIn(timeZone);
   const moment = (iso: string) =>
     new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone });
 
@@ -54,7 +63,7 @@ export function InviteSettings({ timeZone }: { timeZone: string }) {
       <h2 className="settings-heading">Invites</h2>
       <p className="settings-note">An invite link lets one person make an account, with a board of their own. It works once, within a week.</p>
 
-      {made && <NewLink link={linkFor(made.code)} />}
+      {made && <ShownOnce label="Your new link" value={linkFor(made.code)} />}
 
       <div>
         <button type="button" className="ghost-btn" disabled={making} onClick={() => void make()}>
@@ -65,12 +74,14 @@ export function InviteSettings({ timeZone }: { timeZone: string }) {
       {links.length > 0 && (
         <div className="field">
           <span className="field-label">Waiting to be used</span>
-          <ul className="invite-links">
+          <ul className="secret-rows">
             {links.map((link) => (
-              <WaitingLink
+              <SecretRow
                 key={link.id}
                 label={`Made ${day(link.createdAt)} · works until ${moment(link.expiresAt)}`}
-                onDelete={() => void remove(link.id)}
+                action="Delete"
+                confirm="Delete this invite link? It stops working at once."
+                onConfirm={() => void remove(link.id)}
               />
             ))}
           </ul>
@@ -80,9 +91,91 @@ export function InviteSettings({ timeZone }: { timeZone: string }) {
   );
 }
 
-// The link just made, with a way to copy it. Where the page may not write to the clipboard (plain http
-// away from localhost), the copy button selects the link instead, to copy by hand.
-function NewLink({ link }: { link: string }) {
+/** The browser extension's key: made here, pasted into the extension once, revoked here. */
+export function ExtensionSettings({ timeZone }: { timeZone: string }) {
+  // undefined: not loaded yet. null: no key.
+  const [key, setKey] = useState<ExtensionKeyInfo | null | undefined>(undefined);
+  const [made, setMade] = useState<string | null>(null);
+  const [making, setMaking] = useState(false);
+  const [replacing, setReplacing] = useState(false);
+
+  useEffect(() => {
+    void fetch("/api/extension-key")
+      .then((res) => (res.ok ? res.json() : undefined))
+      .then((data) => setKey(data === undefined ? undefined : ExtensionKeyInfoSchema.nullable().parse(data)));
+  }, []);
+
+  async function make() {
+    setMaking(true);
+    try {
+      const res = await fetch("/api/extension-key", { method: "POST" });
+      if (!res.ok) return;
+      const { key: secret, createdAt } = NewExtensionKeySchema.parse(await res.json());
+      setMade(secret);
+      setKey({ createdAt });
+    } finally {
+      setMaking(false);
+    }
+  }
+
+  async function revoke() {
+    const res = await fetch("/api/extension-key", { method: "DELETE" });
+    if (!res.ok && res.status !== 404) return;
+    setMade(null);
+    setKey(null);
+  }
+
+  if (key === undefined) return null;
+  return (
+    <section className="settings-group">
+      <h2 className="settings-heading">Browser extension</h2>
+      <p className="settings-note">
+        The extension signs in with a key of its own. In its settings, put this board's address, {window.location.origin}, and the key.
+      </p>
+
+      {made && <ShownOnce label="Your new key" value={made} />}
+
+      {key ? (
+        <>
+          <ul className="secret-rows">
+            <SecretRow
+              label={`Key made ${dayIn(timeZone)(key.createdAt)}`}
+              action="Revoke"
+              confirm="Revoke the key? The extension stops reaching the board until it has a new one."
+              onConfirm={() => void revoke()}
+            />
+          </ul>
+          <div className="popover-anchor">
+            <button type="button" className="ghost-btn" disabled={making} onClick={() => setReplacing(true)}>
+              Make a new key
+            </button>
+            <ConfirmPopover
+              open={replacing}
+              message="Make a new key? The old one stops working at once."
+              confirmLabel="Make it"
+              danger={false}
+              onConfirm={() => {
+                setReplacing(false);
+                void make();
+              }}
+              onCancel={() => setReplacing(false)}
+            />
+          </div>
+        </>
+      ) : (
+        <div>
+          <button type="button" className="ghost-btn" disabled={making} onClick={() => void make()}>
+            Make a key
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// A secret just made, with a way to copy it: it's never shown again. Where the page may not write to the
+// clipboard (plain http away from localhost), the copy button selects it instead, to copy by hand.
+function ShownOnce({ label, value }: { label: string; value: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -94,7 +187,7 @@ function NewLink({ link }: { link: string }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(value);
       setCopied(true);
     } catch {
       inputRef.current?.focus();
@@ -104,9 +197,9 @@ function NewLink({ link }: { link: string }) {
 
   return (
     <div className="field">
-      <span className="field-label">Your new link</span>
-      <div className="invite-new">
-        <input ref={inputRef} type="text" readOnly value={link} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()} />
+      <span className="field-label">{label}</span>
+      <div className="shown-once">
+        <input ref={inputRef} type="text" readOnly value={value} aria-label={label} onFocus={(e) => e.currentTarget.select()} />
         <button type="button" className="btn-primary" onClick={() => void copy()}>
           {copied ? "Copied" : "Copy"}
         </button>
@@ -116,21 +209,23 @@ function NewLink({ link }: { link: string }) {
   );
 }
 
-function WaitingLink({ label, onDelete }: { label: string; onDelete: () => void }) {
+// One secret in a list, with the one thing to do to it, confirmed beside the button.
+function SecretRow({ label, action, confirm, onConfirm }: { label: string; action: string; confirm: string; onConfirm: () => void }) {
   const [confirming, setConfirming] = useState(false);
   return (
-    <li className="invite-link">
+    <li className="secret-row">
       <span>{label}</span>
       <div className="popover-anchor">
         <button type="button" className="ghost-btn" onClick={() => setConfirming(true)}>
-          Delete
+          {action}
         </button>
         <ConfirmPopover
           open={confirming}
-          message="Delete this invite link? It stops working at once."
+          message={confirm}
+          confirmLabel={action}
           onConfirm={() => {
             setConfirming(false);
-            onDelete();
+            onConfirm();
           }}
           onCancel={() => setConfirming(false)}
         />

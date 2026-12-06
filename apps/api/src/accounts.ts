@@ -27,6 +27,9 @@ const Account = z.object({
   // terminal — and the only one that makes invite links. An invited account never gets it, so nobody let in
   // can let in someone the owner never chose.
   canInvite: z.boolean().optional(),
+  // The key the browser extension signs in with (extensionKeys.ts): a SHA-256 of its secret, never the
+  // secret, and when it was made. One at a time; none until the owner makes one in Settings.
+  extensionKey: z.object({ hash: z.string(), createdAt: z.string() }).optional(),
 });
 export type Account = z.infer<typeof Account>;
 

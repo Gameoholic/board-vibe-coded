@@ -517,3 +517,27 @@ export type InviteLink = z.infer<typeof InviteLink>;
 
 export const NewInviteLink = InviteLink.extend({ code: z.string() });
 export type NewInviteLink = z.infer<typeof NewInviteLink>;
+
+// The browser extension's key, as Settings shows it: when it was made, or null with none. The key itself is
+// only ever shown once, when it's made.
+export const ExtensionKeyInfo = z.object({ createdAt: z.string() });
+export type ExtensionKeyInfo = z.infer<typeof ExtensionKeyInfo>;
+
+export const NewExtensionKey = ExtensionKeyInfo.extend({ key: z.string() });
+export type NewExtensionKey = z.infer<typeof NewExtensionKey>;
+
+// What the extension reads from the board: the points there are to spend, and the timed rewards it can charge,
+// each at what an hour of it costs right now (the weekend sale included).
+export const ExtensionReward = z.object({ id: z.string(), name: z.string(), emoji: z.string(), hourly: Points });
+export type ExtensionReward = z.infer<typeof ExtensionReward>;
+
+export const ExtensionShop = z.object({ balance: z.number().int(), rewards: z.array(ExtensionReward) });
+export type ExtensionShop = z.infer<typeof ExtensionShop>;
+
+// The extension buying the minutes a visit took; the server prices them. The answer is what they cost, and
+// the points left after.
+export const ExtensionPurchaseBody = z.object({ minutes: z.number().int().positive().max(MINUTES_MAX) });
+export type ExtensionPurchaseBody = z.infer<typeof ExtensionPurchaseBody>;
+
+export const ExtensionPurchase = z.object({ spent: Points, balance: z.number().int() });
+export type ExtensionPurchase = z.infer<typeof ExtensionPurchase>;

@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "The Board",
+  "version": "0.1.0",
+  "description": "Puts the board's shop between you and YouTube: a minute of videos costs points, and you see them go.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{7d0c4f5e-2b7a-4c1e-9f3a-6e8b1d2c4a90}",
+      "strict_min_version": "128.0"
+    }
+  },
+  "icons": { "48": "icon.svg", "96": "icon.svg" },
+  "background": { "page": "background.html" },
+  "action": { "default_popup": "popup.html", "default_title": "The Board", "default_icon": "icon.svg" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["*://www.youtube.com/*"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["*://www.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

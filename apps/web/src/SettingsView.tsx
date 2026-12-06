@@ -1,6 +1,6 @@
 import { POINTS_PER_PERCENT } from "@board/contracts";
 import { useEffect, useRef, useState } from "react";
-import { InviteSettings, LogOutSettings } from "./AccountSettings";
+import { ExtensionSettings, InviteSettings, LogOutSettings } from "./AccountSettings";
 import BackupSlots from "./BackupSlots";
 import ConfirmPopover from "./ConfirmPopover";
 import { useClickOutside } from "./useClickOutside";
@@ -793,6 +793,7 @@ function SettingsView({
       </section>
 
       <InviteSettings timeZone={settings.timeZone} />
+      <ExtensionSettings timeZone={settings.timeZone} />
       <LogOutSettings />
 
       <section className="settings-group danger">

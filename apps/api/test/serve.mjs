@@ -17,7 +17,8 @@ export function scratch(t, prefix = "board-accounts-") {
   return { root, onClose: (fn) => closers.push(fn) };
 }
 
-/** The real app over a data folder, on a free port: a `call(path, { cookie, method, body })`. */
+/** The real app over a data folder, on a free port: a `call(path, { cookie, method, body, headers })`, with the
+ *  app's open boards as `call.boards`. */
 export async function serve(dir, onClose) {
   const { app, boards } = buildApp(dir);
   const server = app.listen(0, "127.0.0.1");
@@ -27,16 +28,18 @@ export async function serve(dir, onClose) {
     boards.close();
   });
   const base = `http://127.0.0.1:${server.address().port}`;
-  return async (path, { cookie, method = "GET", body } = {}) => {
+  const call = async (path, { cookie, method = "GET", body, headers = {} } = {}) => {
     const res = await fetch(base + path, {
       method,
-      headers: { ...(cookie ? { cookie } : {}), ...(body ? { "content-type": "application/json" } : {}) },
+      headers: { ...headers, ...(cookie ? { cookie } : {}), ...(body ? { "content-type": "application/json" } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
     const setCookie = res.headers.get("set-cookie");
     const text = await res.text();
     return { status: res.status, json: text ? JSON.parse(text) : null, setCookie, cookie: setCookie?.split(";")[0] };
   };
+  call.boards = boards;
+  return call;
 }
 
 export const logInAs = (call, name, password) => call("/api/auth/login", { method: "POST", body: { name, password } });

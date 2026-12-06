@@ -120,6 +120,13 @@ export function listPrice(reward: Pick<Reward, "cost" | "timed">, minutes = 60):
   return reward.timed ? (reward.cost * minutes) / 60 : reward.cost;
 }
 
+/** The whole minutes a timed reward's reading counts as: always rounded down (the owner's call), so a minute
+ *  only counts once it's over, and under a minute there's nothing yet to pay for. The board's stopwatch and the
+ *  browser extension both count by it. */
+export function minutesOn(ms: number): number {
+  return Math.max(0, Math.floor(ms / 60_000));
+}
+
 const PRICE_MODIFIERS: Modifier<Pick<Reward, "onSale">, PriceContext>[] = [
   // The weekend sale: a factor off the price of a reward that's on sale, while the sale is on.
   {

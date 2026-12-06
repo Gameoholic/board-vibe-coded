@@ -20,7 +20,7 @@ A personal productivity board replacing a physical whiteboard — daily/weekly c
 | **[docs/PRODUCT.md](docs/PRODUCT.md)** | Why it exists, who it's for, how it must feel | Owner goals & pain points, product principles, current features from the user's view, design language, deliberate scope decisions | How things are implemented, code style, unbuilt ideas |
 | **[docs/BACKLOG.md](docs/BACKLOG.md)** | What's not built yet | Deferred features (with a pointer to the reasoning), known next steps, loose ideas | Anything already built; and nothing here is approved to build — except its "Next up" build order |
 | **[docs/ACCOUNTS.md](docs/ACCOUNTS.md)** | The plan for real accounts — several people, each their own board, one install (built; the attempt limit left) | Why, settled decisions, the build order, open calls | How it works once built (→ ARCHITECTURE / PRODUCT) |
-| **[docs/EXTENSION.md](docs/EXTENSION.md)** | The plan for the Firefox extension that puts the shop between the owner and YouTube (parked until accounts are done) | Why, settled decisions, the build order, open calls | How it works once built (→ ARCHITECTURE / PRODUCT) |
+| **[docs/EXTENSION.md](docs/EXTENSION.md)** | The plan for the Firefox extension that puts the shop between the owner and YouTube (being built) | Why, settled decisions, the build order, open calls | How it works once built (→ ARCHITECTURE / PRODUCT) |
 | **[docs/period-close-implementation.md](docs/period-close-implementation.md)** | History: the plan the day/week close was built from (its "nothing is built" status is from then) | Nothing — it's a record | Anything; where it disagrees with ARCHITECTURE or PRODUCT, those win |
 
 Every file in `docs/` has a row here; a new doc gets one.
@@ -41,7 +41,7 @@ Every file in `docs/` has a row here; a new doc gets one.
 
 **Anything that boosts or changes what a task pays is a modifier** (the owner's standing rule for every future gamified mechanic, MMO-style): one registry entry that stacks with the rest, never its own one-off payout, colour or badge. Rules in `docs/CONVENTIONS.md` → "Modifiers"; the Bounty, frost, Subzero and the Booster are its first four entries, and the weekend sale the first on a reward's price.
 
-**Active work:** real accounts (`docs/ACCOUNTS.md`: built and on `main`; a limit on login attempts is the step left). The extension in `docs/EXTENSION.md` is parked behind it. The Tasks rethink in `docs/BACKLOG.md` → "Next up" is built. The one-feature-at-a-time build/verify/report cycle is `docs/CONVENTIONS.md` → "How we work together"; how to verify safely is `docs/ARCHITECTURE.md` → "Verifying in an isolated instance".
+**Active work:** the Firefox extension (`docs/EXTENSION.md`: on real YouTube, a pretend balance until its server and key are set). Real accounts (`docs/ACCOUNTS.md`) are built and on `main`; a limit on login attempts is the step left there. The Tasks rethink in `docs/BACKLOG.md` → "Next up" is built. The one-feature-at-a-time build/verify/report cycle is `docs/CONVENTIONS.md` → "How we work together"; how to verify safely is `docs/ARCHITECTURE.md` → "Verifying in an isolated instance".
 
 ## History note
 

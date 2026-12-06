@@ -3000,20 +3000,21 @@ body.whip-dragging {
   font-variant-numeric: tabular-nums;
 }
 
-/* Settings → Invites: the link just made, and the ones waiting to be used. */
-.invite-new {
+/* Settings' secrets (an invite link, the extension's key): the one just made, shown once with Copy, and a
+   list of the ones there are. */
+.shown-once {
   display: flex;
   gap: 8px;
 }
 
-.invite-new input {
+.shown-once input {
   flex: 1;
   min-width: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8rem;
 }
 
-.invite-links {
+.secret-rows {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -3021,11 +3022,11 @@ body.whip-dragging {
   border-radius: 10px;
 }
 
-.invite-links li + li {
+.secret-rows li + li {
   border-top: 1px solid var(--border);
 }
 
-.invite-link {
+.secret-row {
   display: flex;
   align-items: center;
   justify-content: space-between;

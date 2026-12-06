@@ -1,7 +1,7 @@
-import { formatPercent, POINTS_PER_PERCENT } from "@board/contracts";
+import { formatPercent, minutesOn, POINTS_PER_PERCENT } from "@board/contracts";
 import { useRef, useState } from "react";
 import ConfirmPopover from "./ConfirmPopover";
-import { formatElapsed, minutesOn, writeMinutes } from "./duration";
+import { formatElapsed, writeMinutes } from "./duration";
 import Form from "./Form";
 import { GAME_ITEM_IDS, GAME_ITEMS } from "./gameItems";
 import { BagIcon, TimerIcon } from "./Icons";

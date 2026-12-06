@@ -5,6 +5,7 @@ import { readAccounts } from "./accounts.js";
 import { buildAuthRouter, serveBoards } from "./authRoutes.js";
 import { Boards } from "./boards.js";
 import { ApiError } from "./errors.js";
+import { buildExtensionKeyRouter, buildExtensionRouter } from "./extensionRoutes.js";
 import { buildInviteRouter } from "./inviteRoutes.js";
 
 /** The API over the accounts in `dir` — the server's, or a test's scratch folder. */
@@ -31,9 +32,12 @@ export function buildApp(dir: string): { app: Express; boards: Boards } {
   app.use(express.json({ limit: "64kb" }));
 
   // Login, status and joining from an invite stay open; invite links are for the account that may make
-  // them; everything else under /api is served from the board of the account the session cookie names.
+  // them; the browser extension's few calls take its key instead of a cookie; everything else under /api is
+  // served from the board of the account the session cookie names.
   app.use("/api/auth", buildAuthRouter(dir, boards));
   app.use("/api/invites", buildInviteRouter(dir));
+  app.use("/api/extension-key", buildExtensionKeyRouter(dir));
+  app.use("/api/extension", buildExtensionRouter(dir, boards));
   app.use("/api", serveBoards(dir, boards));
 
   // Central error boundary: validation failures → 400, command errors → their status, else 500.
